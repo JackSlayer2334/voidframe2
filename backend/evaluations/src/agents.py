@@ -28,7 +28,7 @@ class MultiAgentSystem:
     Multi-agent DPR evaluation system with optional strong_mode.
 
     - strong_mode=True -> each agent performs web-validated reasoning,
-      deeper prompts, and returns more structured output.
+      deeper prompts, and returns more structured, numeric output.
     - strong_mode=False -> lighter, faster outputs (still LLM-based).
     """
 
@@ -49,11 +49,15 @@ class MultiAgentSystem:
     def engineer_agent(self, dpr_context: str) -> str:
         ctx = _trim(dpr_context)
         if self.strong_mode:
-            # fetch web evidence for engineering standards
-            web = duckduckgo_search("MoRTH standards engineering typical DPR design guidelines CPWD", max_results=4)
+            # fetch web evidence for engineering standards (MDONER / DoR / NEC, NE Region)
+            web = duckduckgo_search(
+                "MDONER DoR DPR engineering design guidelines North Eastern Region NEC rural infrastructure standards",
+                max_results=4
+            )
             web_ctx = "\n".join(web)[:900]
             prompt = f"""
-You are a Senior Civil/Structural Engineer evaluating a DPR.
+You are a Senior Civil/Structural Engineer evaluating a DPR for an MDONER/DoR project
+in the North Eastern Region of India.
 
 DPR excerpt (trimmed):
 {ctx}
@@ -61,32 +65,71 @@ DPR excerpt (trimmed):
 Web evidence (authoritative sources, trimmed):
 {web_ctx}
 
-Tasks (strong mode):
-- Quickly identify major engineering flaws, missing design elements, or compliance gaps.
-- Check if materials/sections/specs match MoRTH/CPWD/standard practice; mention mismatches.
-- Provide top 5 technical concerns (short bullets).
-- Provide 3 practical mitigation suggestions.
-- Give a Technical Score (1-10) and a confidence level (low/medium/high).
+Tasks (STRONG MODE — NUMERIC OUTPUT REQUIRED):
+1. Identify major engineering issues and quantify them wherever possible, e.g.:
+   - slopes in %
+   - rainfall / runoff values
+   - soil loss (t/ha/year)
+   - percentage shortfall/excess in design parameters
+2. For each concern, give:
+   - what the DPR implies (numeric)
+   - what a typical MDONER/DoR/NEC norm would be (range/number)
+   - deviation in percentage terms (e.g. +40%, -25%).
+3. Count missing or weak elements:
+   - number of missing drawings / sections / design details
+   - number of unclear or unreferenced specifications.
+4. Provide top 5 technical concerns (each with at least one numeric detail).
+5. Provide 3 practical mitigation suggestions with ESTIMATED IMPACT in % terms
+   (e.g. “expected to reduce soil loss by ~30%”, “improves stability margin by ~15%”).
+6. Give:
+   - Technical Score (1–10, numeric)
+   - Confidence: low / medium / high
+   - A short numeric summary: at least 5 key numeric bullets.
 
-Output format:
-- Bullet list of concerns
-- Bullet list of mitigations
+STRICT OUTPUT FORMAT (no JSON):
+Engineer Agent Analysis:
+Technical Concerns:
+- Concern 1: <text with numbers and %>
+- Concern 2: ...
+- Concern 3: ...
+- Concern 4: ...
+- Concern 5: ...
+
+Mitigations:
+- Mitigation 1: <text, includes estimated % impact>
+- Mitigation 2: ...
+- Mitigation 3: ...
+
+Scores:
 - Technical Score: X/10
 - Confidence: <low|medium|high>
+
+Numeric Summary:
+- metric_1: <value or %>
+- metric_2: <value or %>
+- metric_3: <value or %>
+- metric_4: <value or %>
+- metric_5: <value or %>
 """
         else:
             prompt = f"""
-You are a Civil/Structural Engineer.
+You are a Civil/Structural Engineer evaluating a DPR section.
 
 DPR excerpt:
 {ctx}
 
 Tasks:
 - List up to 5 technical concerns (bullets).
-- Give 1-2 mitigations.
-- Technical Score (1-10).
+- Provide 1–2 numeric or percentage details if visible (e.g. slopes, areas, lengths).
+- Give 1–2 mitigation suggestions.
+- Provide a Technical Score (1–10) in one line at the end.
 
-Output as bullets and one score line.
+Output format:
+Technical Concerns:
+- ...
+Mitigations:
+- ...
+Technical Score: X/10
 """
         resp = self.llm.invoke([prompt]).content.strip()
         return f"Engineer Agent Output:\n{resp}"
@@ -97,43 +140,83 @@ Output as bullets and one score line.
     def finance_agent(self, dpr_context: str) -> str:
         ctx = _trim(dpr_context)
         if self.strong_mode:
-            # get CPWD/PWD/market rate snippets
-            web = duckduckgo_search("CPWD schedule of rates 2024 typical unit rates road construction India", max_results=4)
+            # get MDONER / DoR / NEC cost norms and SoR-like references
+            web = duckduckgo_search(
+                "MDONER DPR cost norms DoR schedule of rates NEC North Eastern Region unit rates",
+                max_results=4
+            )
             web_ctx = "\n".join(web)[:900]
             prompt = f"""
-You are a Senior Cost/Finance Analyst for government DPRs.
+You are a Senior DPR Cost/Finance Analyst for MDONER/DoR projects
+in the North Eastern Region.
 
 DPR excerpt:
 {ctx}
 
-Web benchmarks:
+Web benchmarks (trimmed, SoR/MDONER/NEC-like references):
 {web_ctx}
 
-Tasks:
-- Identify suspicious/inflated unit rates and missing cost heads.
-- Estimate whether total cost is reasonable vs web benchmarks; state percentage over/under if detectable.
-- Provide 3 recommendations to reduce cost or clarify BOQ.
-- Return Finance Score (1-10) and confidence.
+Tasks (STRONG MODE — MUST BE NUMERIC):
+1. Identify suspicious or inflated unit rates and give estimated % deviation
+   vs typical benchmarks (e.g. “approx. +18% vs benchmark”).
+2. Estimate:
+   - proportion of BOQ items that appear over-priced (%)
+   - any under-priced items (%)
+   - number and % of missing cost heads or major omissions.
+3. Provide at least 3 numeric cost comparisons (e.g., per km, per ha, per structure).
+4. Provide 3 recommendations to reduce cost or clarify BOQ,
+   each with an estimated % saving or impact.
+5. Return:
+   - Finance Score (1–10)
+   - Confidence: low / medium / high
+   - Numeric summary: at least 6 key numeric/percentage bullets.
 
-Output:
-- Bulleted findings
-- Cost delta estimate if possible (e.g., DPR cost is ~20% higher than benchmark)
+STRICT OUTPUT FORMAT (no JSON):
+Finance Agent Analysis:
+Findings:
+- Finding 1: <text with % or numbers>
+- Finding 2: ...
+- Finding 3: ...
+- Finding 4: ...
+- Finding 5: ...
+
+Recommendations:
+- Recommendation 1: <text, includes estimated % saving/impact>
+- Recommendation 2: ...
+- Recommendation 3: ...
+
+Scores:
 - Finance Score: X/10
 - Confidence: <low|medium|high>
+
+Numeric Summary:
+- metric_1: <value or %>
+- metric_2: <value or %>
+- metric_3: <value or %>
+- metric_4: <value or %>
+- metric_5: <value or %>
+- metric_6: <value or %>
 """
         else:
             prompt = f"""
-You are a Finance Analyst.
+You are a Finance Analyst reviewing DPR costs.
 
 DPR excerpt:
 {ctx}
 
 Tasks:
-- List cost concerns (bullets).
-- Give 1-2 recommendations.
-- Finance Score (1-10).
+- List main cost concerns (bullets).
+- If possible, mention at least one percentage or numeric difference
+  (e.g. “appears ~15–20% higher than typical”).
+- Give 1–2 recommendations.
+- Provide a Finance Score (1–10) in one line at the end.
 
-Output concise.
+Output format:
+Finance Concerns:
+- ...
+Recommendations:
+- ...
+Finance Score: X/10
 """
         resp = self.llm.invoke([prompt]).content.strip()
         return f"Finance Agent Output:\n{resp}"
@@ -146,12 +229,20 @@ Output concise.
         mc_snip = ""
         if monte_carlo_summary:
             # present a short human-readable summary of risk sim
-            mc_snip = f"Monte Carlo summary (median cost {monte_carlo_summary.get('cost', {}).get('p50', 'N/A')}, p90 overrun pct {monte_carlo_summary.get('cost_overrun_distribution_pct', {}).get('p90', 'N/A')}%)"
+            mc_snip = (
+                f"Monte Carlo summary (median cost {monte_carlo_summary.get('cost', {}).get('p50', 'N/A')}, "
+                f"p90 cost overrun % {monte_carlo_summary.get('cost_overrun_distribution_pct', {}).get('p90', 'N/A')}, "
+                f"p90 schedule overrun % {monte_carlo_summary.get('schedule_overrun_distribution_pct', {}).get('p90', 'N/A')})"
+            )
+
         if self.strong_mode:
-            web = duckduckgo_search("project risk common failure modes construction project India delays cost overrun", max_results=3)
+            web = duckduckgo_search(
+                "MDONER infrastructure DPR common risks cost overrun delays North Eastern Region",
+                max_results=3
+            )
             web_ctx = "\n".join(web)[:700]
             prompt = f"""
-You are a Risk Analyst specialized in infrastructure DPRs.
+You are a DPR Risk Analyst for MDONER/DoR projects.
 
 DPR excerpt:
 {ctx}
@@ -159,29 +250,69 @@ DPR excerpt:
 Monte Carlo summary:
 {mc_snip}
 
-Relevant web insights:
+Relevant web insights (trimmed):
 {web_ctx}
 
-Tasks:
-- Identify top 6 risks (technical, financial, environmental, institutional).
-- For each risk, give likelihood (low/medium/high) and impact (low/medium/high).
-- Provide prioritized mitigation measures.
-- Provide an overall Risk Level (Low/Medium/High) and Risk Score (1-10).
+Tasks (STRONG MODE — MUST BE NUMERIC):
+1. Identify TOP 6 RISKS of any type (technical, financial, environmental, social, institutional).
+2. For each risk, give:
+   - likelihood on a 0–1 scale (e.g. 0.7)
+   - impact on a 0–1 scale (e.g. 0.6)
+   - risk_value = likelihood × impact (0–1).
+3. Rank risks by risk_value (descending).
+4. Provide mitigation measures with estimated % reduction in risk_value.
+5. Provide overall:
+   - Risk Score (1–10)
+   - Risk Index = mean risk_value × 10 (0–10 scale)
+   - Overall Risk Level: Low / Medium / High.
 
-Output as a short risk table, then score & level.
+STRICT OUTPUT FORMAT (no JSON):
+Risk Agent Analysis:
+Risks Table:
+- Risk 1: <name> | Likelihood: L1 | Impact: I1 | Risk Value: R1
+- Risk 2: ...
+- Risk 3: ...
+- Risk 4: ...
+- Risk 5: ...
+- Risk 6: ...
+
+Mitigations:
+- Mitigation 1: <text, reduces risk by ~X%>
+- Mitigation 2: ...
+- Mitigation 3: ...
+
+Scores:
+- Risk Score: X/10
+- Risk Index: Y.YY/10
+- Overall Risk Level: <Low|Medium|High>
+
+Numeric Summary:
+- avg_likelihood: <value>
+- avg_impact: <value>
+- max_risk_value: <value>
+- min_risk_value: <value>
+- mitigated_risk_reduction_estimate: <value %>
 """
         else:
             prompt = f"""
-You are a Risk Analyst.
+You are a Risk Analyst reviewing a DPR.
 
 DPR excerpt:
 {ctx}
 
 Tasks:
-- List top 4 risks with likelihood & impact (brief).
-- Risk Score (1-10).
+- List top 4 risks briefly.
+- Optionally assign each risk a qualitative likelihood (low/medium/high)
+  and impact (low/medium/high).
+- Provide an overall Risk Score (1–10).
 
-Output concise.
+Output format:
+Risks:
+- Risk 1: ...
+- Risk 2: ...
+- Risk 3: ...
+- Risk 4: ...
+Risk Score: X/10
 """
         resp = self.llm.invoke([prompt]).content.strip()
         return f"Risk Agent Output:\n{resp}"
@@ -192,25 +323,65 @@ Output concise.
     def policy_agent(self, dpr_context: str) -> str:
         ctx = _trim(dpr_context)
         if self.strong_mode:
-            # probe scheme-specific checks
-            web = duckduckgo_search("PMGSY DPR guidelines format MoRTH DPR checklist", max_results=5)
+            # probe scheme-specific checks (MDONER / DoR + related central schemes)
+            web = duckduckgo_search(
+                "MDONER DPR guidelines DoR NEC checklist tourism infrastructure IWMP PMKSY North Eastern Region",
+                max_results=5
+            )
             web_ctx = "\n".join(web)[:900]
             prompt = f"""
-You are a Government Policy & Compliance Specialist.
+You are a Government Policy & Compliance Specialist for MDONER/DoR/NEC projects.
 
 DPR excerpt:
 {ctx}
 
-Scheme references:
+Scheme references and guidelines (trimmed):
 {web_ctx}
 
-Tasks:
-- Check DPR alignment with PMGSY/AMRUT/JJM/Smart Cities/MoRTH where applicable.
-- Flag missing statutory approvals or statutory documents.
-- Provide compliance score per scheme (0-10).
-- Recommend exact documents or clauses needed to fix compliance.
+Tasks (STRONG MODE — NUMERIC COMPLIANCE ANALYSIS):
+1. Evaluate DPR compliance against at least 4 relevant frameworks, for example:
+   - MDONER DPR format / guidelines
+   - DoR (roads/infra) norms
+   - NEC/State-specific DPR guidelines
+   - Relevant central schemes (e.g., IWMP, PMKSY, NHM, tourism-specific norms)
+   Adjust based on the content actually present.
+2. For each relevant scheme/framework, estimate:
+   - total_clauses_considered (approximate, e.g. 10–15 key points)
+   - clauses_matched
+   - clauses_missing/weak
+   - compliance_percentage = clauses_matched / total_clauses_considered × 100.
+3. Highlight 3–5 critical missing approvals/documents (if any).
+4. Provide:
+   - Compliance Score (1–10)
+   - Numeric summary of compliance percentages.
 
-Output structured: Scheme -> [Compliant/Partial/Not Compliant], Score, Fixes.
+STRICT OUTPUT FORMAT (no JSON):
+Policy Agent Analysis:
+Compliance Table:
+- Scheme 1: <name> | Matched: a | Missing/Weak: b | Compliance: c%
+- Scheme 2: ...
+- Scheme 3: ...
+- Scheme 4: ...
+
+Critical Gaps:
+- Gap 1: <text, preferably with some numeric reference>
+- Gap 2: ...
+- Gap 3: ...
+
+Recommendations:
+- Recommendation 1: <text, possible impact in %>
+- Recommendation 2: ...
+- Recommendation 3: ...
+
+Scores:
+- Compliance Score: X/10
+
+Numeric Summary:
+- scheme_1_compliance_pct: <value %>
+- scheme_2_compliance_pct: <value %>
+- scheme_3_compliance_pct: <value %>
+- scheme_4_compliance_pct: <value %>
+- avg_compliance_pct: <value %>
 """
         else:
             prompt = f"""
@@ -220,8 +391,14 @@ DPR excerpt:
 {ctx}
 
 Tasks:
-- Identify any obvious policy or compliance gaps.
-- Provide a short compliance score (1-10).
+- Identify any obvious policy/compliance gaps.
+- Mention any important approvals or documents that seem missing.
+- Give a Compliance Score (1–10) in one line at the end.
+
+Output format:
+Compliance Observations:
+- ...
+Compliance Score: X/10
 """
         resp = self.llm.invoke([prompt]).content.strip()
         return f"Policy Agent Output:\n{resp}"
@@ -240,7 +417,9 @@ Tasks:
         p = _trim(policy_out, chars=1200)
 
         prompt = f"""
-You are the Final Reviewer that must combine outputs from specialist agents.
+You are the Final DPR Reviewer for an MDONER/DoR-style evaluation.
+
+Below are the specialist agent outputs (already structured):
 
 Engineer:
 {e}
@@ -254,13 +433,57 @@ Risk:
 Policy:
 {p}
 
-Tasks:
-- Provide a 6-8 line executive summary synthesizing the 4 agents.
-- Provide consolidated Strengths (3 bullets) and Weaknesses (3 bullets).
-- Produce a combined Scorecard: Technical / Finance / Risk / Compliance (each 0-10).
-- Give a single Recommendation: Go / Revise / No-Go with 3 reasons.
+Tasks (MUST BE NUMERIC + SYNTHESIZED):
+1. Infer or approximate the following from the text:
+   - technical_score (0–10)
+   - finance_score (0–10)
+   - risk_score (0–10)
+   - compliance_score (0–10)
+2. Derive at least 6 quantitative insights, such as:
+   - estimated cost overrun/underrun %
+   - typical risk index or average risk value
+   - overall compliance percentage
+   - count of major/critical issues vs minor issues.
+3. Provide:
+   - 3 numeric strengths (each with some number or %)
+   - 3 numeric weaknesses (each with some number or %).
+4. Build a combined scorecard:
+   - Technical / Finance / Risk / Compliance (each 0–10).
+5. Give a final Recommendation: Go / Revise / No-Go,
+   backed by 2–3 numeric reasons.
 
-Keep output concise and actionable.
+STRICT OUTPUT FORMAT (no JSON):
+Reviewer Agent Analysis:
+Executive Summary (numeric):
+- Point 1: <text with numbers/%>
+- Point 2: <text with numbers/%>
+- Point 3: <text with numbers/%>
+- Point 4: <text with numbers/%>
+- Point 5: <text with numbers/%>
+
+Strengths:
+- Strength 1: <text with numeric element>
+- Strength 2: ...
+- Strength 3: ...
+
+Weaknesses:
+- Weakness 1: <text with numeric element>
+- Weakness 2: ...
+- Weakness 3: ...
+
+Scorecard:
+- Technical: X/10
+- Finance: Y/10
+- Risk: Z/10
+- Compliance: W/10
+
+Overall Indices (approximate):
+- Avg Score: S.S/10
+- Estimated Cost Deviation: C% (over/under)
+- Approximate Compliance: P%
+
+Recommendation:
+- <Go|Revise|No-Go> with brief numeric justification
 """
         resp = self.llm.invoke([prompt]).content.strip()
         return f"Reviewer Agent Output:\n{resp}"
@@ -285,7 +508,7 @@ Keep output concise and actionable.
         # Final aggregate
         review = self.reviewer_agent(eng, fin, risk, pol)
 
-        # Return a composite structure
+        # Return a composite structure (still as text for the final LLM synthesiser)
         out = {
             "engineer": eng,
             "finance": fin,

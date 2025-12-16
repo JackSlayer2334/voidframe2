@@ -1,6 +1,8 @@
 import os
 import uvicorn
+import json
 import traceback
+from datetime import datetime
 from dotenv import load_dotenv
 from fastapi import FastAPI, UploadFile, File
 from fastapi.responses import JSONResponse
@@ -11,35 +13,52 @@ from pydantic import BaseModel
 from src.vectorstore import FaissVectorStore
 from src.dpr_loader import load_dpr_pdf
 from src.search import RAGSearch
-from src.evaluation import DPRAssistant  # <-- updated assistant
+from src.evaluation import DPRAssistant
 from src.web_search import duckduckgo_search
 
 load_dotenv()
 
 # ---------------------------------------------------
-# Initialize FastAPI
+# ENSURE DIRECTORIES EXIST BEFORE MOUNTING
+# ---------------------------------------------------
+CORE_DIRS = [
+    "uploads",
+    "annotated",
+    "dpr_faiss_store",
+    "evaluations/history"
+]
+
+for folder in CORE_DIRS:
+    os.makedirs(folder, exist_ok=True)
+
+# Absolute folders for GIS + Risk images
+GIS_DIR = "/Users/nakulmahajan/Desktop/dpr-chat/voidframe2/backend/evaluations/gis_outputs"
+RISK_DIR = "/Users/nakulmahajan/Desktop/dpr-chat/voidframe2/backend/evaluations/risk_output"
+
+os.makedirs(GIS_DIR, exist_ok=True)
+os.makedirs(RISK_DIR, exist_ok=True)
+
+# ---------------------------------------------------
+# INIT FASTAPI
 # ---------------------------------------------------
 app = FastAPI(title="Advanced DPR Intelligence API")
 
 # ---------------------------------------------------
-# Ensure required directories exist BEFORE mounting
-# ---------------------------------------------------
-os.makedirs("uploads", exist_ok=True)
-os.makedirs("annotated", exist_ok=True)
-os.makedirs("dpr_faiss_store", exist_ok=True)
-
-# ---------------------------------------------------
-# Serve static folders
+# STATIC FILE ROUTES
 # ---------------------------------------------------
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 app.mount("/annotated", StaticFiles(directory="annotated"), name="annotated")
 
+# Mount GIS + Risk directories
+app.mount("/gis_outputs", StaticFiles(directory=GIS_DIR), name="gis_outputs")
+app.mount("/risk_output", StaticFiles(directory=RISK_DIR), name="risk_output")
+
 # ---------------------------------------------------
-# CORS
+# CORS CONFIG
 # ---------------------------------------------------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -47,85 +66,124 @@ app.add_middleware(
 )
 
 # ---------------------------------------------------
-# FAISS store + RAG engine setup
+# FAISS + RAG + AI ASSISTANT SETUP
 # ---------------------------------------------------
 PERSIST_DIR = "dpr_faiss_store"
+
 store = FaissVectorStore(PERSIST_DIR)
 rag = RAGSearch(persist_dir=PERSIST_DIR)
 
-# ---------------------------------------------------
-# DPR Assistant (AI Model)
-# ---------------------------------------------------
-dpr_eval = DPRAssistant()   # uses updated evaluation + annotate_pdf internally
+dpr_eval = DPRAssistant()
 
 
 # ----------------------------------------------------------
-# 📌 1. Upload DPR → Process → Evaluate → Annotate → Return JSON
+# 📌 HELPER — Save Evaluation in JSON File
+# ----------------------------------------------------------
+def save_evaluation_json(pdf_name: str, evaluation_data: dict):
+
+    # Always resolve absolute directory path
+    HISTORY_DIR = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "evaluations",
+        "history"
+    )
+
+    os.makedirs(HISTORY_DIR, exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    safe_name = pdf_name.replace(".pdf", "").replace(" ", "_")
+    filename = os.path.join(HISTORY_DIR, f"{safe_name}_{timestamp}.json")
+
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(evaluation_data, f, indent=2, ensure_ascii=False)
+
+    return filename
+
+
+# ----------------------------------------------------------
+# 📌 1. UPLOAD + PROCESS + EVALUATE DPR
 # ----------------------------------------------------------
 @app.post("/upload_dpr")
 async def upload_dpr(file: UploadFile = File(...)):
     try:
-        # -----------------------------
+        # ---------------------------------------------
         # SAVE THE PDF
-        # -----------------------------
+        # ---------------------------------------------
         save_path = os.path.join("uploads", file.filename)
-
         with open(save_path, "wb") as f:
             f.write(await file.read())
 
-        print(f"[INFO] PDF saved at: {save_path}")
+        print(f"[INFO] PDF saved → {save_path}")
 
-        # -----------------------------
-        # LOAD PDF INTO TEXT CHUNKS
-        # -----------------------------
+        # ---------------------------------------------
+        # PARSE PDF TEXT
+        # ---------------------------------------------
         docs = load_dpr_pdf(save_path)
+        if not docs:
+            return {"error": "Failed to extract text from PDF"}
 
-        # -----------------------------
-        # BUILD FAISS INDEX
-        # -----------------------------
-        store.build_from_documents(docs)
-        store.save()
-
-        # Make RAG use newly built FAISS
-        rag.vectorstore = store
-
-        # -----------------------------
-        # MERGE ALL TEXT INTO SINGLE DOCUMENT
-        # -----------------------------
         dpr_text = "\n\n".join([d.page_content for d in docs])
 
-        # -----------------------------
-        # PASS PDF PATH TO AI EVALUATOR
-        # -----------------------------
+        # Build FAISS
+        store.build_from_documents(docs)
+        store.save()
+        rag.vectorstore = store
+
         dpr_eval.input_pdf_path = save_path
 
-        # -----------------------------
+        # ---------------------------------------------
         # RUN FULL EVALUATION PIPELINE
-        # -----------------------------
+        # ---------------------------------------------
         result = dpr_eval.evaluate(dpr_text)
 
-        # result contains:
-        # - "report"
-        # - "issues"
-        # - "highlighted_pdf"
+        # ---------------------------------------------
+        # SAVE JSON OUTPUT
+        # ---------------------------------------------
+        output_file = save_evaluation_json(file.filename, result)
+        print(f"[INFO] AI Evaluation Saved → {output_file}")
 
+        # ---------------------------------------------
+        # RETURN RESPONSE TO FRONTEND
+        # ---------------------------------------------
         return {
             "status": "success",
             "evaluation": result["report"],
             "issues": result["issues"],
-            "highlighted_pdf": result["highlighted_pdf"]
+            "highlighted_pdf": result["highlighted_pdf"],
+            "saved_json": output_file
         }
 
     except Exception as e:
         traceback.print_exc()
-        return JSONResponse(
-            status_code=500,
-            content={"error": str(e)}
-        )
+        return JSONResponse(status_code=500, content={"error": str(e)})
 
 
 # ----------------------------------------------------------
-# 📌 2. Ask Questions About DPR (RAG)
+# 📌 2. LIST GIS IMAGES
+# ----------------------------------------------------------
+@app.get("/gis_images")
+def list_gis_images():
+    folder = "/Users/nakulmahajan/Desktop/dpr-chat/voidframe2/backend/evaluations/gis_outputs"
+    try:
+        files = [f for f in os.listdir(folder) if f.lower().endswith((".png", ".jpg", ".jpeg"))]
+        return {"files": files}
+    except Exception as e:
+        return {"error": str(e)}
+
+
+@app.get("/risk_images")
+def list_risk_images():
+    folder = "/Users/nakulmahajan/Desktop/dpr-chat/voidframe2/backend/evaluations/risk_output"
+    try:
+        files = [f for f in os.listdir(folder) if f.lower().endswith((".png", ".jpg", ".jpeg"))]
+        return {"files": files}
+    except Exception as e:
+        return {"error": str(e)}
+
+
+
+# ----------------------------------------------------------
+# 📌 4. RAG QUERY
 # ----------------------------------------------------------
 class QueryRequest(BaseModel):
     query: str
@@ -139,11 +197,11 @@ def ask(req: QueryRequest):
         return {"answer": answer}
     except Exception as e:
         traceback.print_exc()
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return {"error": str(e)}
 
 
 # ----------------------------------------------------------
-# 📌 3. Web Search API
+# 📌 5. SEARCH WEB
 # ----------------------------------------------------------
 @app.get("/search_web")
 def search_web(q: str):
@@ -151,35 +209,39 @@ def search_web(q: str):
         return {"query": q, "results": duckduckgo_search(q)}
     except Exception as e:
         traceback.print_exc()
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return {"error": str(e)}
 
 
 # ----------------------------------------------------------
-# 📌 4. Re-evaluate DPR (without re-uploading)
+# 📌 6. REEVALUATE WITHOUT RE-UPLOAD
 # ----------------------------------------------------------
 @app.post("/evaluate_dpr")
 def reevaluate():
     try:
-        if not store.safe_load():
-            return {"error": "No FAISS index found — upload a DPR first"}
+        store.safe_load()
+        if not store.metadata:
+            return {"error": "Upload a DPR first"}
 
         dpr_text = "\n\n".join([m["text"] for m in store.metadata])
+
+        if not dpr_eval.input_pdf_path:
+            return {"error": "Original PDF missing. Upload again."}
 
         result = dpr_eval.evaluate(dpr_text)
 
         return {
             "evaluation": result["report"],
             "issues": result["issues"],
-            "highlighted_pdf": result["highlighted_pdf"]
+            "highlighted_pdf": result["highlighted_pdf"],
         }
 
     except Exception as e:
         traceback.print_exc()
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return {"error": str(e)}
 
 
 # ----------------------------------------------------------
-# 📌 5. Health Check
+# 📌 7. HEALTH CHECK
 # ----------------------------------------------------------
 @app.get("/health")
 def health():
@@ -187,7 +249,7 @@ def health():
 
 
 # ----------------------------------------------------------
-# RUN
+# RUN SERVER
 # ----------------------------------------------------------
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
