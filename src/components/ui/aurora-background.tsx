@@ -33,7 +33,7 @@ export const AuroraBackground = ({
     <main>
       <div
         className={cn(
-          "relative flex flex-col h-[100vh] items-center justify-center bg-black text-white transition-bg overflow-hidden",
+          "relative flex flex-col h-auto min-h-[90vh] items-center justify-center bg-black text-white transition-bg overflow-hidden",
           className
         )}
         {...props}
@@ -53,22 +53,24 @@ export const AuroraBackground = ({
               )}
             />
           ))}
+          {/* Dark overlay for readability */}
+          <div className="absolute inset-0 bg-black/50"></div>
         </div>
 
-        {/* Optional aurora gradient overlay */}
+        {/* Optional aurora gradient overlay - adjusted for light theme */}
         {showAuroraEffect && (
           <div
             className={cn(
               `
               absolute inset-0 overflow-hidden
-              [--dark-gradient:repeating-linear-gradient(100deg,var(--black)_0%,var(--black)_7%,var(--transparent)_10%,var(--transparent)_12%,var(--black)_16%)]
-              [--aurora:repeating-linear-gradient(100deg,var(--blue-500)_10%,var(--indigo-300)_15%,var(--blue-300)_20%,var(--violet-200)_25%,var(--blue-400)_30%)]
-              [background-image:var(--dark-gradient),var(--aurora)]
+              [--light-gradient:repeating-linear-gradient(100deg,rgba(255,255,255,0.8)_0%,rgba(255,255,255,0.6)_7%,var(--transparent)_10%,var(--transparent)_12%,rgba(255,255,255,0.7)_16%)]
+              [--aurora:repeating-linear-gradient(100deg,rgba(59,130,246,0.3)_10%,rgba(99,102,241,0.2)_15%,rgba(147,197,253,0.3)_20%,rgba(221,214,254,0.2)_25%,rgba(96,165,250,0.3)_30%)]
+              [background-image:var(--light-gradient),var(--aurora)]
               [background-size:300%,_200%]
               [background-position:50%_50%,50%_50%]
               filter blur-[10px]
               animate-aurora
-              opacity-50
+              opacity-40
               pointer-events-none
               `,
               showRadialGradient &&

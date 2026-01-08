@@ -11,13 +11,13 @@ export default function MinimalChart() {
   ];
 
   return (
-    <div className="bg-gray-900/40 backdrop-blur-md border border-gray-800 rounded-2xl p-8 shadow-xl">
+    <div className="bg-white/90 backdrop-blur-md border border-gray-200 rounded-2xl p-8 shadow-xl">
       {/* Header */}
       <div className="text-center mb-10">
-        <h3 className="text-2xl font-bold text-white mb-2 tracking-wide">
+        <h3 className="text-2xl font-bold text-gray-900 mb-2 tracking-wide">
           System Performance
         </h3>
-        <p className="text-gray-400 text-sm">Real-time analytics overview</p>
+        <p className="text-gray-500 text-sm">Real-time analytics overview</p>
       </div>
 
       {/* Histogram Section */}
@@ -54,10 +54,10 @@ export default function MinimalChart() {
 
             {/* Labels */}
             <div className="text-center space-y-1">
-              <span className="block text-sm font-medium text-gray-300">
+              <span className="block text-sm font-medium text-gray-700">
                 {item.label}
               </span>
-              <span className="block text-xs font-bold text-white">
+              <span className="block text-xs font-bold text-gray-900">
                 {item.value}%
               </span>
             </div>
@@ -66,7 +66,7 @@ export default function MinimalChart() {
       </div>
 
       {/* Mini Stats Grid */}
-      <div className="grid grid-cols-2 gap-4 mt-10 pt-6 border-t border-gray-800">
+      <div className="grid grid-cols-2 gap-4 mt-10 pt-6 border-t border-gray-200">
         <div className="text-center">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
@@ -74,7 +74,7 @@ export default function MinimalChart() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="text-2xl font-bold text-blue-400">1.2K+</div>
+            <div className="text-2xl font-bold text-blue-600">1.2K+</div>
             <div className="text-xs text-gray-500">Projects Analyzed</div>
           </motion.div>
         </div>
@@ -86,7 +86,7 @@ export default function MinimalChart() {
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <div className="text-2xl font-bold text-green-400">8</div>
+            <div className="text-2xl font-bold text-green-600">8</div>
             <div className="text-xs text-gray-500">States Covered</div>
           </motion.div>
         </div>

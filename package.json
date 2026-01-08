@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev -p 3031",
     "build": "next build",
-    "start": "next start"
+    "start": "next start -p 3031"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
@@ -29,6 +29,11 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "tailwind-merge": "^3.3.1"
+    ,"microsoft-cognitiveservices-speech-sdk": "^1.28.0",
+    "azure-maps-control": "^2.0.31"
+  },
+  "dependenciesMeta": {
+    "microsoft-cognitiveservices-speech-sdk": { "optional": true }
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

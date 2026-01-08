@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, User } from '@/lib/auth';
 import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer';
 import { useDocuments, UploadedDocument } from '@/contexts/DocumentContext';
 
 /* ======================================================================
@@ -25,8 +26,11 @@ const PortalContent: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-black">
-        <div className="text-white text-xl animate-pulse">Loading...</div>
+      <div className="page-wrapper">
+        <Navigation />
+        <main className="page-content flex items-center justify-center">
+          <div className="text-white text-xl animate-pulse">Loading...</div>
+        </main>
       </div>
     );
   }
@@ -34,11 +38,16 @@ const PortalContent: React.FC = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="page-wrapper">
       <Navigation />
-      <div className="max-w-6xl mx-auto py-24 px-6">
-        {user.role === 'mdoner' ? <MDoNERDashboard /> : <ClientDashboard />}
-      </div>
+      <main className="page-content">
+        <div className="section-wrapper">
+          <div className="section-content">
+            {user.role === 'mdoner' ? <MDoNERDashboard /> : <ClientDashboard />}
+          </div>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 };
@@ -80,33 +89,32 @@ const MDoNERDashboard: React.FC = () => {
   return (
     <div className="w-full">
       {/* Title */}
-      <h2 className="text-3xl font-bold text-white mb-10">📊 MDoNER Dashboard</h2>
+      <h2 className="heading-lg text-white mb-10">📊 MDoNER Dashboard</h2>
 
       {/* Status Cards */}
       <div className="grid md:grid-cols-5 gap-6 mb-12">
         {Object.entries(counts).map(([key, val]) => (
           <div
             key={key}
-            className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-lg shadow-xl"
+            className="card-default"
           >
-            <p className="text-gray-300 text-sm capitalize">{key.replace('-', ' ')}</p>
+            <p className="text-secondary text-sm capitalize">{key.replace('-', ' ')}</p>
             <p className="text-4xl font-bold text-blue-400 mt-1">{val}</p>
           </div>
         ))}
       </div>
 
       {/* Filter Buttons */}
-      <div className="flex gap-3 mb-8">
+      <div className="flex gap-3 mb-8 flex-wrap">
         {['all', ...Object.keys(counts)].map(f => (
           <button
             key={f}
             onClick={() => setSelectedFilter(f as any)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all
-              ${
-                selectedFilter === f
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white/10 text-gray-300 hover:bg-white/20'
-              }`}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              selectedFilter === f
+                ? 'btn-primary'
+                : 'btn-secondary'
+            }`}
           >
             {f.toString().replace('-', ' ').toUpperCase()}
           </button>
@@ -118,40 +126,40 @@ const MDoNERDashboard: React.FC = () => {
         {filtered.map(doc => (
           <div
             key={doc.id}
-            className="bg-white/5 border border-white/10 p-6 rounded-2xl hover:bg-white/10 transition"
+            className="card-default"
           >
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-white text-lg font-semibold">{doc.name}</p>
-                <p className="text-gray-400 text-sm mt-1">{doc.uploadDate}</p>
-                <p className="text-gray-500 text-xs">
+                <p className="text-primary text-lg font-semibold">{doc.name}</p>
+                <p className="text-secondary text-sm mt-1">{doc.uploadDate}</p>
+                <p className="text-tertiary text-xs">
                   Uploaded by: {doc.uploadedBy?.name || 'Client'}
                 </p>
               </div>
             </div>
 
-            <div className="flex gap-2 mt-4">
+            <div className="flex gap-2 mt-4 flex-wrap">
               <button
                 onClick={() => handleStatusUpdate(doc.id, 'viewed')}
-                className="px-4 py-2 text-xs bg-blue-600/20 text-blue-400 rounded-lg hover:bg-blue-600/30"
+                className="btn-base bg-blue-600/20 text-blue-400 hover:bg-blue-600/30"
               >
                 Viewed
               </button>
               <button
                 onClick={() => handleStatusUpdate(doc.id, 'under-review')}
-                className="px-4 py-2 text-xs bg-purple-600/20 text-purple-300 rounded-lg hover:bg-purple-600/30"
+                className="btn-base bg-purple-600/20 text-purple-300 hover:bg-purple-600/30"
               >
                 Review
               </button>
               <button
                 onClick={() => handleStatusUpdate(doc.id, 'approved')}
-                className="px-4 py-2 text-xs bg-green-600/20 text-green-300 rounded-lg hover:bg-green-600/30"
+                className="btn-base bg-green-600/20 text-green-300 hover:bg-green-600/30"
               >
                 Approve
               </button>
               <button
                 onClick={() => handleStatusUpdate(doc.id, 'rejected')}
-                className="px-4 py-2 text-xs bg-red-600/20 text-red-300 rounded-lg hover:bg-red-600/40"
+                className="btn-base bg-red-600/20 text-red-300 hover:bg-red-600/40"
               >
                 Reject
               </button>
@@ -236,13 +244,13 @@ const ClientDashboard: React.FC = () => {
 
   return (
     <div className="w-full">
-      <h2 className="text-white text-3xl font-bold mb-8">📄 Client Dashboard</h2>
+      <h2 className="heading-lg text-primary mb-8">📄 Client Dashboard</h2>
 
       {/* Upload Card */}
-      <div className="bg-white/5 border border-white/10 p-8 rounded-2xl backdrop-blur-lg shadow-lg">
-        <p className="text-gray-300 mb-3">Upload your DPR PDF file</p>
+      <div className="card-default mb-8">
+        <p className="text-secondary mb-3">Upload your DPR PDF file</p>
 
-        <label className="block w-full p-6 border border-white/20 rounded-xl bg-white/5 text-center text-gray-300 cursor-pointer hover:bg-white/10">
+        <label className="block w-full p-6 border-2 border-dashed border-blue-600/50 rounded-xl bg-blue-600/5 text-center text-secondary cursor-pointer hover:bg-blue-600/10 transition">
           {selectedFile ? selectedFile.name : "Click to select a PDF"}
           <input
             type="file"
@@ -255,7 +263,8 @@ const ClientDashboard: React.FC = () => {
         {selectedFile && (
           <button
             onClick={handleUpload}
-            className="mt-6 w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:opacity-90"
+            className="btn-primary mt-6 w-full"
+            disabled={uploadStatus === "uploading"}
           >
             {uploadStatus === "uploading" ? "Analyzing..." : "Upload & Analyze"}
           </button>
@@ -264,32 +273,30 @@ const ClientDashboard: React.FC = () => {
 
       {/* AI Report */}
       {evaluation && (
-        <div className="mt-10 bg-white/5 border border-white/10 p-8 rounded-2xl">
-          <h3 className="text-2xl text-white font-semibold mb-4">AI Evaluation Report</h3>
-          <pre className="whitespace-pre-wrap text-gray-200 bg-black/20 p-6 rounded-xl">
+        <div className="card-default mb-8">
+          <h3 className="heading-md text-primary font-semibold mb-4">AI Evaluation Report</h3>
+          <pre className="whitespace-pre-wrap text-secondary bg-black/40 p-6 rounded-lg overflow-auto max-h-96">
             {evaluation}
           </pre>
         </div>
       )}
 
-     
-
       {/* PDF Preview */}
       {reviewedPdfUrl && (
-        <div className="mt-10">
-          <h3 className="text-xl text-white font-semibold mb-3">Highlighted PDF</h3>
+        <div className="mb-8">
+          <h3 className="heading-md text-primary font-semibold mb-3">Highlighted PDF</h3>
 
           <iframe
             src={reviewedPdfUrl}
-            className="w-full h-[600px] rounded-xl border border-white/20"
+            className="w-full h-[600px] rounded-xl border border-blue-600/30"
           />
 
           <a
             target="_blank"
             href={reviewedPdfUrl}
-            className="mt-4 inline-block bg-green-600 px-6 py-3 rounded-xl text-white hover:bg-green-700"
+            className="btn-primary mt-4 inline-flex"
           >
-            Download Reviewed PDF
+            ⬇️ Download Reviewed PDF
           </a>
         </div>
       )}

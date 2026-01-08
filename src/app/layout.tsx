@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Poppins, Inter, Noto_Sans_Bengali, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
-
+import { LanguageProvider } from '@/contexts/LanguageContext';
+ 
 const poppins = Poppins({
   subsets: ["latin"],
   variable: "--font-poppins",
@@ -34,19 +35,16 @@ export const metadata: Metadata = {
   description: "AI-Powered Detailed Project Report Quality Assessment and Risk Prediction System for Ministry of Development of North Eastern Region, India",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+
+export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body
-        className={`${poppins.variable} ${inter.variable} ${notoSansBengali.variable} ${notoSansDevanagari.variable} font-sans antialiased`}
-        style={{ fontFamily: 'var(--font-poppins), var(--font-inter), var(--font-bengali), var(--font-devanagari), system-ui, sans-serif' }}
-      >
-        {children}
+      <body>
+        <LanguageProvider>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );
 }
+

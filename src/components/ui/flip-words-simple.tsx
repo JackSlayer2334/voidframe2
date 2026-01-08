@@ -39,7 +39,7 @@ export const FlipWordsSimple = ({
         setIsAnimating(false);
       }}
     >
-      <motion.div
+      <motion.span
         key={currentWord}
         initial={{
           opacity: 0,
@@ -66,14 +66,13 @@ export const FlipWordsSimple = ({
         style={{
           ...style,
           overflow: 'visible',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          display: 'inline-block',
+          verticalAlign: 'middle',
           minHeight: '1.5em'
         }}
       >
         {currentWord}
-      </motion.div>
+      </motion.span>
     </AnimatePresence>
   );
 };

@@ -32,8 +32,8 @@ for folder in CORE_DIRS:
     os.makedirs(folder, exist_ok=True)
 
 # Absolute folders for GIS + Risk images
-GIS_DIR = "/Users/nakulmahajan/Desktop/dpr-chat/voidframe2/backend/evaluations/gis_outputs"
-RISK_DIR = "/Users/nakulmahajan/Desktop/dpr-chat/voidframe2/backend/evaluations/risk_output"
+GIS_DIR = "gis_data"
+RISK_DIR = "risk_data"
 
 os.makedirs(GIS_DIR, exist_ok=True)
 os.makedirs(RISK_DIR, exist_ok=True)

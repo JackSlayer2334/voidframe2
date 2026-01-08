@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Navigation from "@/components/Navigation";
+import Footer from "@/components/Footer";
 
 export default function ChatbotPage() {
   const [messages, setMessages] = useState([
@@ -12,6 +13,7 @@ export default function ChatbotPage() {
   ]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const chatRef = useRef(null);
 
   const suggestions = [
@@ -60,51 +62,157 @@ export default function ChatbotPage() {
     setIsStreaming(false);
   };
 
+  // Text-to-Speech using Azure Speech (client requests a short-lived token from server)
+  const speak = async (text) => {
+    if (!text || isSpeaking) return;
+    try {
+      setIsSpeaking(true);
+      const tokenRes = await fetch("/api/azure/speech-token");
+      const tokenData = await tokenRes.json();
+      if (!tokenRes.ok)
+        throw new Error(tokenData.error || "Failed to get token");
+
+      const sdk = await import("microsoft-cognitiveservices-speech-sdk");
+      const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(
+        tokenData.token,
+        tokenData.region
+      );
+      speechConfig.speechSynthesisVoiceName = "en-US-JennyNeural";
+      const audioConfig = sdk.AudioConfig.fromDefaultSpeakerOutput();
+      const synthesizer = new sdk.SpeechSynthesizer(speechConfig, audioConfig);
+
+      await new Promise((resolve, reject) => {
+        synthesizer.speakTextAsync(
+          text,
+          (result) => {
+            synthesizer.close();
+            resolve(result);
+          },
+          (err) => {
+            synthesizer.close();
+            reject(err);
+          }
+        );
+      });
+    } catch (err) {
+      console.error("TTS error:", err);
+    } finally {
+      setIsSpeaking(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 to-black text-white">
+    <div className="page-wrapper">
       <Navigation />
 
-      <div className="max-w-3xl mx-auto px-6 pt-32 pb-48">
+      <main className="page-content">
+        <div className="section-wrapper">
+          <div className="section-content">
+            <h1 className="heading-xl mb-8 bg-gradient-to-r from-blue-300 to-blue-600 text-transparent bg-clip-text">
+              MDONER AI Chatbot
+            </h1>
 
-        <h1 className="text-4xl font-bold mb-6 bg-gradient-to-r from-blue-300 to-blue-600 text-transparent bg-clip-text">
-          MDONER AI Chatbot
-        </h1>
+            {/* Chat Window */}
+            <div
+              ref={chatRef}
+              className="surface-glass-md rounded-2xl p-6 h-[520px] overflow-y-auto mb-24"
+            >
+              {messages.map((m, i) => (
+                <div
+                  key={i}
+                  className={`my-4 flex ${
+                    m.sender === "user" ? "justify-end" : ""
+                  }`}
+                >
+                  <div
+                    className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm shadow-md ${
+                      m.sender === "user"
+                        ? "bg-blue-600 text-white rounded-br-none"
+                        : "surface-glass rounded-bl-none"
+                    }`}
+                  >
+                    <pre className="whitespace-pre-wrap leading-relaxed">
+                      {m.text}
+                    </pre>
 
-        {/* Chat Window */}
-        <div
-          ref={chatRef}
-          className="backdrop-blur-lg bg-white/5 border border-white/10 shadow-2xl rounded-xl p-6 h-[520px] overflow-y-auto"
-        >
-          {messages.map((m, i) => (
-            <div key={i} className={`my-4 flex ${m.sender === "user" ? "justify-end" : ""}`}>
-              <div
-                className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm shadow-md ${
-                  m.sender === "user"
-                    ? "bg-blue-600 text-white rounded-br-none"
-                    : "bg-gray-800/70 border border-gray-700 rounded-bl-none"
-                }`}
-              >
-                <pre className="whitespace-pre-wrap leading-relaxed">
-                  {m.text}
-                </pre>
+                    {m.sender === "bot" && m.text && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <button
+                          onClick={() => speak(m.text)}
+                          className="text-xs btn-ghost px-2 py-1"
+                          disabled={isSpeaking}
+                          title="Speak"
+                        >
+                          🔊 Speak
+                        </button>
+                        {isSpeaking && (
+                          <span className="text-xs text-gray-500">
+                            Speaking…
+                          </span>
+                        )}
+                      </div>
+                    )}
 
-                {isStreaming && i === messages.length - 1 && (
-                  <span className="ml-1 animate-pulse">▍</span>
-                )}
-              </div>
+                    {isStreaming && i === messages.length - 1 && (
+                      <span className="ml-1 animate-pulse">▍</span>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+            {/* Chat Window */}
+            <div className="chat-window mb-24" ref={chatRef}>
+              {messages.map((m, i) => (
+                <div
+                  key={i}
+                  className={`my-4 flex ${
+                    m.sender === "user" ? "justify-end" : "justify-start"
+                  }`}
+                >
+                  <div
+                    className={`chat-bubble ${
+                      m.sender === "user" ? "user" : "bot"
+                    }`}
+                  >
+                    <pre className="whitespace-pre-wrap leading-relaxed m-0">
+                      {m.text}
+                    </pre>
+
+                    {isStreaming && i === messages.length - 1 && (
+                      <span className="ml-1 animate-pulse">▍</span>
+                    )}
+
+                    {m.sender === "bot" && m.text && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <button
+                          onClick={() => speak(m.text)}
+                          className="speak-button"
+                          disabled={isSpeaking}
+                          title="Speak"
+                        >
+                          🔊 Speak
+                        </button>
+                        {isSpeaking && (
+                          <span className="text-xs text-gray-500">
+                            Speaking…
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
 
-      {/* ✨ Floating Input Bar — Improved Placement & UI */}
-      <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-[95%] md:w-[70%] lg:w-[50%]">
-        <div className="flex gap-3 bg-gray-900/90 backdrop-blur-xl border border-gray-700 shadow-2xl rounded-2xl px-4 py-3">
-
+      {/* Floating Input Bar */}
+      <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-[95%] md:w-[70%] lg:w-[50%] z-40">
+        <div className="flex gap-3 surface-glass-md rounded-2xl px-4 py-3">
           <input
             type="text"
-            className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-xl text-white
-                       focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="flex-1 input-base bg-transparent border-none focus:outline-none focus:box-shadow-none placeholder:text-gray-500"
             placeholder="Ask something..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -113,8 +221,7 @@ export default function ChatbotPage() {
 
           <button
             onClick={() => sendMessage()}
-            className="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-xl font-semibold
-                       shadow-lg transform hover:scale-105 active:scale-95 transition"
+            className="btn-primary"
             disabled={isStreaming}
           >
             Send
@@ -123,18 +230,19 @@ export default function ChatbotPage() {
       </div>
 
       {/* Floating Suggestions */}
-      <div className="fixed bottom-32 right-6 flex flex-col gap-3">
+      <div className="fixed bottom-32 right-6 flex flex-col gap-3 z-40">
         {suggestions.map((text, idx) => (
           <button
             key={idx}
             onClick={() => sendMessage(text)}
-            className="px-4 py-2 text-xs bg-black/60 backdrop-blur-md border border-gray-700 
-                       rounded-full hover:bg-gray-700 transition shadow-lg"
+            className="btn-ghost text-xs px-3 py-2"
           >
             {text}
           </button>
         ))}
       </div>
+
+      <Footer />
     </div>
   );
 }

@@ -1,0 +1,254 @@
+{
+  "north east india": {
+    "location": "North East India",
+    "coordinates": {
+      "lat": 26.1144181,
+      "lon": 91.8053225
+    },
+    "elevation_m": 62.0,
+    "cut_fill_estimation": {
+      "mean_elevation_m": 38.39111111111111,
+      "roughness_index": 43.4724731409159,
+      "max_elevation_m": 204.0,
+      "min_elevation_m": 0.0,
+      "estimated_cut_fill_volume_m3_per_km": 65208.70971137386
+    },
+    "landslide_risk": {
+      "steep_area_pixels": 163,
+      "total_pixels": 225,
+      "landslide_risk_percent": 72.44444444444444
+    },
+    "hydrology_analysis": {
+      "mean_flow_direction_rad": -0.5026052406827355,
+      "flow_accumulation_index": 42.595555555555556,
+      "drainage_density_index": 42.595555555555556
+    },
+    "flood_risk": {
+      "flood_risk_index_0_100": 35.0,
+      "low_fraction": 0.4888888888888889,
+      "ponding_fraction": 0.37777777777777777,
+      "water_feature_count": 11
+    },
+    "terrain_risk_classification": {
+      "terrain_risk_tier": "High",
+      "terrain_risk_score_0_100": 100.0,
+      "terrain_risk_explanation": "Score 139.2 from LS=72.4, FL=35.0, DR=426.0, RF=43.47"
+    },
+    "nearby_settlements": [],
+    "road_count": 1150,
+    "connectivity_score_0_10": 10,
+    "climate_profile": null
+  },
+  "location": {
+    "location": "Location",
+    "coordinates": {
+      "lat": 39.2138905,
+      "lon": -79.6371124
+    },
+    "elevation_m": 739.0,
+    "cut_fill_estimation": {
+      "mean_elevation_m": 417.94666666666666,
+      "roughness_index": 362.1462771373529,
+      "max_elevation_m": 863.0,
+      "min_elevation_m": 0.0,
+      "estimated_cut_fill_volume_m3_per_km": 543219.4157060294
+    },
+    "landslide_risk": {
+      "steep_area_pixels": 191,
+      "total_pixels": 225,
+      "landslide_risk_percent": 84.88888888888889
+    },
+    "hydrology_analysis": {
+      "mean_flow_direction_rad": -0.3074690779784588,
+      "flow_accumulation_index": 417.00888888888886,
+      "drainage_density_index": 417.00888888888886
+    },
+    "flood_risk": {
+      "flood_risk_index_0_100": 16.444444444444446,
+      "low_fraction": 0.4266666666666667,
+      "ponding_fraction": 0.4,
+      "water_feature_count": 0
+    },
+    "terrain_risk_classification": {
+      "terrain_risk_tier": "High",
+      "terrain_risk_score_0_100": 100.0,
+      "terrain_risk_explanation": "Score 894.4 from LS=84.9, FL=16.4, DR=4170.1, RF=362.15"
+    },
+    "nearby_settlements": [],
+    "road_count": 11,
+    "connectivity_score_0_10": 3.6666666666666665,
+    "climate_profile": null
+  },
+  "location 11": {
+    "location": "Location 11",
+    "coordinates": {
+      "lat": 44.6942207,
+      "lon": -63.7064505
+    },
+    "elevation_m": 0.0,
+    "cut_fill_estimation": {
+      "mean_elevation_m": 40.05777777777778,
+      "roughness_index": 42.79700139489987,
+      "max_elevation_m": 127.0,
+      "min_elevation_m": 0.0,
+      "estimated_cut_fill_volume_m3_per_km": 64195.50209234981
+    },
+    "landslide_risk": {
+      "steep_area_pixels": 168,
+      "total_pixels": 225,
+      "landslide_risk_percent": 74.66666666666667
+    },
+    "hydrology_analysis": {
+      "mean_flow_direction_rad": -0.20449035838640947,
+      "flow_accumulation_index": 51.75555555555555,
+      "drainage_density_index": 51.75555555555555
+    },
+    "flood_risk": {
+      "flood_risk_index_0_100": 35.44444444444444,
+      "low_fraction": 0.49333333333333335,
+      "ponding_fraction": 0.4,
+      "water_feature_count": 46
+    },
+    "terrain_risk_classification": {
+      "terrain_risk_tier": "High",
+      "terrain_risk_score_0_100": 100.0,
+      "terrain_risk_explanation": "Score 157.9 from LS=74.7, FL=35.4, DR=517.6, RF=42.80"
+    },
+    "nearby_settlements": [
+      "BMO",
+      "Bedford Parks Animal Hospital",
+      "Bedford South Dentistry",
+      "Ben & Florentine",
+      "Blue Elephant Thai Restaurant",
+      "Booster Juice",
+      "Brookline Dentistry",
+      "Brookline Park",
+      "Brookline Plaza",
+      "CIBC",
+      "Cascades Park",
+      "Chatime",
+      "Enterprise",
+      "Fast Fuel",
+      "Happy Sushi",
+      "Hogan Court Esso",
+      "IHOP",
+      "Kearney Lake",
+      "Kearney Lake Estates",
+      "Kearney Lake Park",
+      "Mezza Lebanese Kitchen",
+      "Modern Orchid",
+      "Morris East",
+      "Oxford Learning",
+      "Patrons Golf & Lounge",
+      "Pharmasave Brookline Pharmacy",
+      "Pita Pit",
+      "Pizza Co.",
+      "Pizza Pizza",
+      "RBC",
+      "Saj House",
+      "Seoul Korean Restaurant",
+      "Shoppers Drug Mart",
+      "Southgate Dentistry",
+      "TD Canada Trust",
+      "The Mellow Mug",
+      "The Original Sams Pizza",
+      "The Village Taphouse",
+      "Tim Hortons",
+      "Waterberry Park",
+      "West Bedford",
+      "West Village at The Parks",
+      "Wing 'n It",
+      "boomburger",
+      "pt Health"
+    ],
+    "road_count": 701,
+    "connectivity_score_0_10": 10,
+    "climate_profile": null
+  },
+  "location  11": {
+    "location": "Location  11",
+    "coordinates": {
+      "lat": 44.6942207,
+      "lon": -63.7064505
+    },
+    "elevation_m": 0.0,
+    "cut_fill_estimation": {
+      "mean_elevation_m": 36.08,
+      "roughness_index": 41.09796210140947,
+      "max_elevation_m": 127.0,
+      "min_elevation_m": 0.0,
+      "estimated_cut_fill_volume_m3_per_km": 61646.94315211421
+    },
+    "landslide_risk": {
+      "steep_area_pixels": 157,
+      "total_pixels": 225,
+      "landslide_risk_percent": 69.77777777777779
+    },
+    "hydrology_analysis": {
+      "mean_flow_direction_rad": -0.4660571856418777,
+      "flow_accumulation_index": 48.64888888888889,
+      "drainage_density_index": 48.64888888888889
+    },
+    "flood_risk": {
+      "flood_risk_index_0_100": 38.111111111111114,
+      "low_fraction": 0.5288888888888889,
+      "ponding_fraction": 0.4,
+      "water_feature_count": 46
+    },
+    "terrain_risk_classification": {
+      "terrain_risk_tier": "High",
+      "terrain_risk_score_0_100": 100.0,
+      "terrain_risk_explanation": "Score 150.2 from LS=69.8, FL=38.1, DR=486.5, RF=41.10"
+    },
+    "nearby_settlements": [
+      "BMO",
+      "Bedford Parks Animal Hospital",
+      "Bedford South Dentistry",
+      "Ben & Florentine",
+      "Blue Elephant Thai Restaurant",
+      "Booster Juice",
+      "Brookline Dentistry",
+      "Brookline Park",
+      "Brookline Plaza",
+      "CIBC",
+      "Cascades Park",
+      "Chatime",
+      "Enterprise",
+      "Fast Fuel",
+      "Happy Sushi",
+      "Hogan Court Esso",
+      "IHOP",
+      "Kearney Lake",
+      "Kearney Lake Estates",
+      "Kearney Lake Park",
+      "Mezza Lebanese Kitchen",
+      "Modern Orchid",
+      "Morris East",
+      "Oxford Learning",
+      "Patrons Golf & Lounge",
+      "Pharmasave Brookline Pharmacy",
+      "Pita Pit",
+      "Pizza Co.",
+      "Pizza Pizza",
+      "RBC",
+      "Saj House",
+      "Seoul Korean Restaurant",
+      "Shoppers Drug Mart",
+      "Southgate Dentistry",
+      "TD Canada Trust",
+      "The Mellow Mug",
+      "The Original Sams Pizza",
+      "The Village Taphouse",
+      "Tim Hortons",
+      "Waterberry Park",
+      "West Bedford",
+      "West Village at The Parks",
+      "Wing 'n It",
+      "boomburger",
+      "pt Health"
+    ],
+    "road_count": 701,
+    "connectivity_score_0_10": 10,
+    "climate_profile": null
+  }
+}
