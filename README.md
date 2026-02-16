@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+A modern web application built with Next.js 14+ (App Router) and bootstrapped using create-next-app.
 
-## Getting Started
+📦 Tech Stack
 
-First, run the development server:
+Framework: Next.js
 
-```bash
+Language: TypeScript
+
+Styling: (Add Tailwind / CSS Modules / etc. if applicable)
+
+Font Optimization: next/font with Geist
+
+🛠 Getting Started
+1️⃣ Install Dependencies
+npm install
+
+# or
+
+yarn install
+
+# or
+
+pnpm install
+
+# or
+
+bun install
+
+2️⃣ Start the Development Server
 npm run dev
+
 # or
+
 yarn dev
+
 # or
+
 pnpm dev
+
 # or
+
 bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app will be available at:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+👉 http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The page automatically reloads when you edit files.
 
-## Learn More
+📁 Project Structure
+app/
+├── layout.tsx # Root layout
+├── page.tsx # Home page
+└── globals.css # Global styles
 
-To learn more about Next.js, take a look at the following resources:
+You can start editing the homepage by modifying:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+app/page.tsx
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+🔤 Fonts
 
-## Deploy on Vercel
+This project uses next/font
+to automatically optimize and load Geist, a modern font family by Vercel.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+📚 Learn More
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To learn more about Next.js:
+
+📖 Next.js Documentation
+
+🎓 Learn Next.js
+
+💻 Next.js GitHub Repository
+
+🚀 Deployment
+
+The easiest way to deploy this app is using Vercel:
+
+👉 https://vercel.com/new
+
+For detailed deployment instructions:
+
+Next.js Deployment Docs
+
+🤝 Contributing
+
+Contributions are welcome!
+
+Fork the repository
+
+Create a new branch (git checkout -b feature/your-feature)
+
+Commit your changes
+
+Push and open a Pull Request
+
+📄 License
+
+Specify your license here (e.g., MIT License).
