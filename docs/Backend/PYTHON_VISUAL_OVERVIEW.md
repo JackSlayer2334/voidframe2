@@ -37,15 +37,15 @@
    │ CORE EVALUATION ENGINE              │
    │ evaluation.py (DPRAssistant)        │
    │                                     │
-   │ Pipeline:                          │
-   │ 1. Extract metadata                │
-   │ 2. Run 5 agents                    │
-   │ 3. Compliance check                │
-   │ 4. BoQ analysis                    │
-   │ 5. GIS analysis                    │
-   │ 6. Risk simulation                 │
-   │ 7. PDF annotation                  │
-   │ 8. Compile results                 │
+   │ Pipeline:                           │
+   │ 1. Extract metadata                 │
+   │ 2. Run 5 agents                     │
+   │ 3. Compliance check                 │
+   │ 4. BoQ analysis                     │
+   │ 5. GIS analysis                     │
+   │ 6. Risk simulation                  │
+   │ 7. PDF annotation                   │
+   │ 8. Compile results                  │
    └─────────────────────────────────────┘
       │
       ├──────────────────────────┐
@@ -93,7 +93,7 @@
     │ audit trail         │  │                 │
     └─────────────────────┘  └────────┬────────┘
                                       │
-                          HTTP Response
+                                HTTP Response
                                       │
                          ┌────────────▼──────────┐
                          │  Frontend Receives    │
